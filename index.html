@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo de Patologia Hepática</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-container {
+            transition: opacity 0.5s ease-in-out;
+        }
+        .option-btn {
+            transition: background-color 0.3s, border-color 0.3s, transform 0.2s;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .explanation-box {
+            background-color: #f8f9fa;
+            border-left-width: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl mx-auto">
+        <div id="quiz-container" class="bg-white p-6 sm:p-8 rounded-2xl shadow-xl quiz-container">
+            <div id="header-section" class="mb-6 text-center">
+                <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Quiz de Patologia Hepática</h1>
+                <p class="text-gray-500 mt-1">Teste seus conhecimentos em nível superior.</p>
+                <div id="progress-container" class="mt-4 w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="question-section">
+                <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-2">Carregando pergunta...</h2>
+                <p id="question-counter" class="text-sm text-gray-500 mb-6">Pergunta X de Y</p>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Opções serão inseridas aqui pelo JavaScript -->
+                </div>
+            </div>
+            
+            <div id="feedback-section" class="mt-8">
+                <!-- Comentários e explicações aparecerão aqui -->
+            </div>
+
+            <div id="navigation-section" class="mt-8 flex justify-end">
+                <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300">Próxima Questão</button>
+            </div>
+        </div>
+
+        <div id="score-container" class="hidden text-center bg-white p-8 rounded-2xl shadow-xl">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Finalizado!</h2>
+            <p class="text-xl text-gray-600 mb-2">Sua pontuação final foi:</p>
+            <p id="score-text" class="text-5xl font-bold text-blue-600 mb-8">0 / 0</p>
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition duration-300">Refazer Quiz</button>
+        </div>
+    </div>
+
+<script>
+const quizData = [
+    // Bloco 1
+    {
+        question: "Um estudante de medicina analisa uma lâmina de fígado normal e observa a tríade portal nos vértices dos lóbulos hepáticos. Considerando a arquitetura e a fisiologia normais, qual das seguintes afirmativas descreve corretamente o fluxo de sangue e bile em relação a essa estrutura?",
+        options: [
+            { text: "O sangue flui dos capilares sinusoides em direção à tríade portal, enquanto a bile flui da veia centro-lobular para a periferia.", correct: false },
+            { text: "O sangue flui da tríade portal para a veia centro-lobular através dos sinusoides, e a bile flui dos hepatócitos centrais em direção aos ductos biliares na tríade portal.", correct: true },
+            { text: "Tanto o sangue quanto a bile fluem da veia centro-lobular em direção à tríade portal para serem processados e excretados.", correct: false },
+            { text: "O sangue e a bile se misturam nos capilares sinusoides, fluindo em direção à veia centro-lobular, onde são separados por células de Kupffer.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> Esta alternativa inverte ambos os fluxos. O fluxo sanguíneo é centrípeto (da periferia para o centro), e o fluxo biliar é centrífugo (do centro para a periferia).",
+            "<b>Correto.</b> O sangue, vindo da artéria hepática e veia porta (na tríade portal), flui pelos sinusoides para ser drenado na veia centro-lobular. A bile, produzida pelos hepatócitos, segue o caminho inverso, dos canalículos biliares para os ductos na tríade portal.",
+            "<b>Incorreto.</b> Os fluxos de sangue e bile são opostos. A veia centro-lobular é o ponto final da drenagem sanguínea do lóbulo, não a origem de ambos os fluxos.",
+            "<b>Incorreto.</b> Fisiologicamente, sangue e bile não se misturam. Eles são mantidos em compartimentos distintos. As células de Kupffer são macrófagos fixos nos sinusoides e sua função é fagocitária, não de separação de fluidos."
+        ]
+    },
+    {
+        question: "Um paciente de 25 anos, sem histórico de uso de drogas injetáveis ou comportamento sexual de risco, apresenta um quadro agudo de icterícia, fadiga e náuseas após uma viagem a uma região com saneamento básico precário. A sorologia é solicitada. Com base na principal via de transmissão associada a este cenário, qual dos seguintes agentes etiológicos tem a menor probabilidade de evoluir para uma manifestação crônica da doença?",
+        options: [
+            { text: "Vírus da Hepatite B (HBV)", correct: false },
+            { text: "Vírus da Hepatite C (HCV)", correct: false },
+            { text: "Vírus da Hepatite D (HDV)", correct: false },
+            { text: "Vírus da Hepatite A (HAV)", correct: true }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> O HBV é transmitido por via parenteral e sexual, e tem um risco significativo de cronificação, especialmente em infecções perinatais.",
+            "<b>Incorreto.</b> O HCV é a principal causa de hepatite crônica, com altíssimas taxas de cronificação após a infecção aguda. Sua transmissão é majoritariamente parenteral.",
+            "<b>Incorreto.</b> O HDV é um vírus defectivo que necessita do HBV para se replicar. A coinfecção ou superinfecção aumenta o risco de doença grave e crônica.",
+            "<b>Correto.</b> O cenário epidemiológico (viagem, saneamento precário) sugere transmissão fecal-oral, típica do HAV e HEV. O HAV causa apenas hepatite aguda e nunca cronifica, conferindo imunidade duradoura após a infecção."
+        ]
+    },
+     {
+        question: "Uma profissional de saúde sofre um acidente com uma agulha contaminada com sangue de um paciente portador de hepatite viral. Ela não possui esquema vacinal completo para hepatite B. Dentre os vírus da hepatite com transmissão parenteral, qual deles é um vírus de DNA, distinguindo-se dos demais vírus hepatotrópicos primários?",
+        options: [
+            { text: "HAV", correct: false },
+            { text: "HBV", correct: true },
+            { text: "HCV", correct: false },
+            { text: "HEV", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> O HAV é um vírus de RNA, com transmissão fecal-oral, não parenteral.",
+            "<b>Correto.</b> O HBV é o único vírus da hepatite primário que é de DNA. Todos os outros (HAV, HCV, HDV, HEV) são vírus de RNA. Esta é uma distinção fundamental em sua biologia molecular e diagnóstico.",
+            "<b>Incorreto.</b> O HCV é um vírus de RNA. É uma causa importante de hepatite crônica e sua transmissão é parenteral.",
+            "<b>Incorreto.</b> O HEV é um vírus de RNA, com transmissão predominantemente fecal-oral."
+        ]
+    },
+    {
+        question: "Um paciente imunocomprometido, transplantado renal em uso de imunossupressores, desenvolve um quadro de hepatite crônica. A investigação etiológica revelou se tratar de um vírus de RNA, tipicamente associado a quadros agudos e de transmissão fecal-oral em indivíduos imunocompetentes. Qual é o agente mais provável nesta situação específica?",
+        options: [
+            { text: "HAV", correct: false },
+            { text: "HBV", correct: false },
+            { text: "HDV", correct: false },
+            { text: "HEV", correct: true }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> O HAV, embora de transmissão fecal-oral, não causa doença crônica, mesmo em imunocomprometidos.",
+            "<b>Incorreto.</b> O HBV é um vírus de DNA e uma causa comum de hepatite crônica, mas não se encaixa na descrição de ser 'tipicamente associado a quadros agudos' em imunocompetentes com transmissão fecal-oral.",
+            "<b>Incorreto.</b> O HDV requer a presença do HBV e sua transmissão é parenteral.",
+            "<b>Correto.</b> O HEV, embora classicamente cause apenas doença aguda em indivíduos saudáveis, é uma causa reconhecida de hepatite crônica em pacientes imunocomprometidos, como transplantados de órgãos sólidos. Este é um ponto importante e uma exceção à regra geral do HEV."
+        ]
+    },
+    {
+        question: "Durante uma infecção viral aguda do fígado, a destruição do parênquima hepático é um evento central na patogênese da lesão. Qual mecanismo celular é o principal responsável pela morte dos hepatócitos infectados?",
+        options: [
+            { text: "Ação citopática direta do vírus, que causa lise celular para liberar novos vírions.", correct: false },
+            { text: "Citotoxicidade mediada por linfócitos NK e T CD8+, que reconhecem os hepatócitos infectados e induzem apoptose.", correct: true },
+            { text: "Ativação de macrófagos (células de Kupffer) pelo IFN-gama, que fagocitam diretamente os hepatócitos infectados.", correct: false },
+            { text: "Produção excessiva de imunoglobulinas por plasmócitos, que ativam o sistema complemento e causam necrose tecidual.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> A maioria dos vírus hepatotrópicos não são diretamente citopáticos. A lesão hepática é primariamente mediada pela resposta imune do hospedeiro, não pela lise viral direta.",
+            "<b>Correto.</b> A principal causa de morte dos hepatócitos é a resposta imune celular. Linfócitos T CD8+ citotóxicos e células NK reconhecem antígenos virais na superfície dos hepatócitos e induzem a apoptose (morte celular programada) para eliminar as células infectadas e controlar a infecção.",
+            "<b>Incorreto.</b> As células de Kupffer são importantes na resposta inflamatória e fagocitam restos celulares (corpos apoptóticos), mas não são o principal mecanismo de morte dos hepatócitos infectados.",
+            "<b>Incorreto.</b> A resposta humoral (anticorpos) é crucial para a eliminação de partículas virais circulantes, mas a destruição dos hepatócitos já infectados é predominantemente um evento mediado por células T."
+        ]
+    },
+    // Bloco 2
+    {
+        question: "A biópsia hepática de um paciente com hepatite viral aguda revela um intenso processo inflamatório. Qual das seguintes opções descreve com maior precisão a localização predominante do infiltrado inflamatório e o principal tipo de degeneração hepatocitária encontrados nesta condição?",
+        options: [
+            { text: "O infiltrado predomina no espaço porta, com fibrose em ponte e degeneração gordurosa dos hepatócitos.", correct: false },
+            { text: "O infiltrado se concentra ao redor da veia centro-lobular, com necrose e formação de nódulos regenerativos.", correct: false },
+            { text: "A inflamação acomete difusamente o lóbulo hepático, com desorganização dos cordões de hepatócitos e balonização celular por degeneração hidrópica.", correct: true },
+            { text: "O infiltrado forma agregados linfoides no espaço porta e causa esteatose macrovesicular difusa.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> Infiltrado portal e fibrose em ponte são características da hepatite crônica.",
+            "<b>Incorreto.</b> A necrose pode ocorrer, mas nódulos regenerativos são a marca da cirrose, não da hepatite aguda.",
+            "<b>Correto.</b> Na hepatite aguda, a inflamação (predominantemente linfocitária) está presente em todo o lóbulo ('pan-lobular'), causando desarranjo arquitetural. A balonização dos hepatócitos é uma alteração degenerativa (edema celular) típica da lesão aguda.",
+            "<b>Incorreto.</b> Agregados linfoides portais e esteatose são achados mais característicos da hepatite crônica por HCV."
+        ]
+    },
+    {
+        question: "Um patologista descreve um achado de \"hepatite de interface\" em um laudo de biópsia hepática. Este achado é característico de qual condição e qual o seu significado patológico?",
+        options: [
+            { text: "Hepatite aguda, indicando a transição da inflamação dos sinusoides para os canalículos biliares e causando colestase.", correct: false },
+            { text: "Hepatite crônica, representando a invasão do processo inflamatório do espaço porta para dentro dos cordões de hepatócitos adjacentes.", correct: true },
+            { text: "Cirrose estabelecida, descrevendo a interface entre os nódulos regenerativos e os septos fibrosos.", correct: false },
+            { text: "Hepatite alcoólica, indicando a interface entre áreas de esteatose e áreas de necrose com corpúsculos de Mallory-Denk.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> A hepatite de interface não é um achado típico da hepatite aguda. A inflamação na aguda é difusa no lóbulo.",
+            "<b>Correto.</b> A hepatite de interface (anteriormente chamada de necrose em sacabocados) é uma marca da hepatite crônica ativa. O infiltrado inflamatório, confinado ao espaço porta na doença menos ativa, transborda e ataca os hepatócitos na placa limitante (a primeira camada de hepatócitos ao redor do espaço porta), indicando progressão da doença.",
+            "<b>Incorreto.</b> Embora haja uma interface entre nódulos e fibrose na cirrose, o termo 'hepatite de interface' refere-se especificamente à atividade inflamatória na placa limitante.",
+            "<b>Incorreto.</b> A hepatite alcoólica tem outros achados característicos, como necrose centrolobular, infiltrado neutrofílico e corpúsculos de Mallory-Denk."
+        ]
+    },
+    // ... Continue para todas as 25 questões no mesmo formato
+    {
+        question: "Um paciente com infecção crônica pelo vírus da Hepatite B (HBV) realiza uma biópsia hepática para estadiamento. Além do infiltrado inflamatório mononuclear no espaço porta, qual achado citopático específico é classicamente associado a esta etiologia?",
+        options: [
+            { text: "Presença de agregados linfoides bem definidos no espaço porta.", correct: false },
+            { text: "Acúmulo de triglicerídeos formando esteatose macrovesicular focal.", correct: false },
+            { text: "Hepatócitos com citoplasma de aspecto em \"vidro fosco\" devido ao acúmulo de HBsAg.", correct: true },
+            { text: "Proliferação de ductos biliares atípicos nos septos fibrosos (reação ductular).", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> Agregados linfoides são mais característicos da infecção crônica pelo HCV.",
+            "<b>Incorreto.</b> Esteatose macrovesicular é um achado comum na hepatite C crônica e na doença hepática alcoólica.",
+            "<b>Correto.</b> O acúmulo do antígeno de superfície do HBV (HBsAg) no retículo endoplasmático dos hepatócitos confere a eles um aspecto homogêneo, eosinofílico e granular, classicamente descrito como citoplasma em 'vidro fosco'. É um achado patognomônico.",
+            "<b>Incorreto.</b> A reação ductular é uma resposta à lesão crônica e fibrose, não sendo específica de uma etiologia viral."
+        ]
+    },
+    {
+        question: "Em contraste com a hepatite aguda, onde a apoptose é um mecanismo de morte celular proeminente, a hepatite crônica, ao progredir, frequentemente leva ao desenvolvimento de fibrose em ponte. Qual evento antecede diretamente a formação dessa fibrose?",
+        options: [
+            { text: "Balonização dos hepatócitos.", correct: false },
+            { text: "Apoptose de hepatócitos isolados.", correct: false },
+            { text: "Necrose em ponte, conectando espaços porta entre si ou a veias centro-lobulares.", correct: true },
+            { text: "Colestase intraductal, levando à ruptura de canalículos.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> A balonização é uma alteração degenerativa e reversível, mais vista na lesão aguda.",
+            "<b>Incorreto.</b> A apoptose de células isoladas (corpos de Councilman) ocorre, mas a formação de pontes fibróticas extensas segue uma necrose mais confluente.",
+            "<b>Correto.</b> A agressão crônica persistente causa a morte de fileiras contíguas de hepatócitos, formando 'pontes' de necrose que conectam estruturas vasculares (porta-porta ou porta-centro). Essas áreas de colapso do parênquima servem como um arcabouço para a deposição de colágeno, resultando na fibrose em ponte.",
+            "<b>Incorreto.</b> A colestase é uma consequência da disfunção ou obstrução biliar e não é o evento primário que leva à fibrose em ponte."
+        ]
+    },
+    {
+        question: "A biópsia de um paciente com hepatite C crônica revela, além da inflamação portal, a presença de esteatose macrovesicular e a formação de estruturas nodulares de células inflamatórias no espaço porta. Qual é a explicação para a esteatose nesse contexto?",
+        options: [
+            { text: "O vírus induz uma resposta autoimune que ataca os adipócitos hepáticos.", correct: false },
+            { text: "A inflamação crônica causa hipóxia, que leva à degeneração hidrópica e, subsequentemente, gordurosa.", correct: false },
+            { text: "O HCV interfere diretamente na metabolização de triglicerídeos pelos hepatócitos, causando seu acúmulo.", correct: true },
+            { text: "A fibrose portal comprime os vasos linfáticos, dificultando a drenagem de lipídios do parênquima hepático.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> Não há ataque autoimune aos adipócitos; a esteatose é um acúmulo de gordura nos hepatócitos.",
+            "<b>Incorreto.</b> Embora a hipóxia possa causar degeneração, a esteatose no HCV tem um mecanismo mais específico.",
+            "<b>Correto.</b> Proteínas do HCV, particularmente a proteína core, interferem nas vias de montagem e secreção de lipoproteínas de muito baixa densidade (VLDL) pelos hepatócitos. Isso leva a um acúmulo de triglicerídeos dentro da célula, manifestando-se como esteatose macrovesicular.",
+            "<b>Incorreto.</b> A drenagem de lipídios do fígado ocorre via VLDL na corrente sanguínea, não primariamente pelos linfáticos."
+        ]
+    },
+    // Bloco 3
+    {
+        question: "A cirrose hepática é o estágio final de diversas doenças hepáticas crônicas. Sua patogenia envolve uma inter-relação de três elementos fundamentais. Qual das opções abaixo NÃO é um dos pilares da patogênese da cirrose?",
+        options: [
+            { text: "Necrose hepatocelular crônica e recorrente.", correct: false },
+            { text: "Proliferação de componentes do tecido conjuntivo, incluindo fibrose e neoformação vascular.", correct: false },
+            { text: "Regeneração hepatocitária com formação de nódulos.", correct: false },
+            { text: "Infiltração inflamatória predominantemente neutrofílica no lóbulo hepático.", correct: true }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> A morte contínua de hepatócitos é o gatilho inicial para a fibrose e regeneração.",
+            "<b>Incorreto.</b> A fibrose extensa que circunda os nódulos é a definição da cirrose.",
+            "<b>Incorreto.</b> Os hepatócitos remanescentes tentam se regenerar, formando nódulos que distorcem a arquitetura normal.",
+            "<b>Correto.</b> Este NÃO é um pilar da cirrose. A inflamação que leva à maioria das cirroses (viral, autoimune) é mononuclear (linfocitária). A infiltração neutrofílica é mais característica da hepatite alcoólica aguda, mas não é um componente definidor da patogênese geral da cirrose."
+        ]
+    },
+    {
+        question: "A fibrose é um componente central da cirrose. Qual tipo celular, localizado no espaço de Disse, é ativado durante a agressão crônica e se transforma em miofibroblasto, sendo o principal responsável pela deposição de colágeno?",
+        options: [
+            { text: "Células de Kupffer", correct: false },
+            { text: "Células endoteliais sinusoidais", correct: false },
+            { text: "Células estreladas (de Ito)", correct: true },
+            { text: "Hepatócitos", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> Células de Kupffer são macrófagos que participam da inflamação, liberando citocinas que podem ativar as células estreladas, mas não produzem colágeno diretamente.",
+            "<b>Incorreto.</b> Células endoteliais formam o revestimento dos sinusoides e não são a principal fonte de colágeno.",
+            "<b>Correto.</b> As células estreladas (de Ito) em seu estado quiescente armazenam vitamina A. Após lesão hepática crônica, elas são ativadas, proliferam e se diferenciam em miofibroblastos, que são as células-chave na produção e deposição de matriz extracelular (colágeno), levando à fibrose.",
+            "<b>Incorreto.</b> Hepatócitos são as células epiteliais funcionais do fígado; eles sofrem a lesão, mas não produzem a fibrose."
+        ]
+    },
+    {
+        question: "A análise microscópica de um fígado cirrótico, corado com Tricrômico de Masson, revela nódulos de hepatócitos regenerados envoltos por densos septos de tecido conjuntivo azul. Qual é a principal consequência funcional da alteração da arquitetura vascular (neoformação de capilares contínuos e shunts) dentro desses septos?",
+        options: [
+            { text: "Melhora da perfusão dos nódulos regenerativos, otimizando as trocas metabólicas.", correct: false },
+            { text: "O sangue passa diretamente do sistema porta para o sistema venoso supra-hepático, sem perfundir adequadamente os sinusoides, prejudicando a função de metabolização.", correct: true },
+            { text: "Redução da pressão no sistema porta devido à criação de novas vias de fluxo sanguíneo.", correct: false },
+            { text: "Aumento da produção de bile, pois os novos vasos estimulam a proliferação dos ductos biliares.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> Pelo contrário, a perfusão dos nódulos é anormal e ineficiente, dificultando as trocas metabólicas.",
+            "<b>Correto.</b> A fibrose e a formação de vasos anormais criam shunts portossistêmicos intra-hepáticos. Isso significa que o sangue portal, rico em nutrientes e toxinas do intestino, desvia dos sinusoides (onde seria metabolizado) e flui diretamente para a circulação sistêmica. Isso contribui para a encefalopatia e outras manifestações de insuficiência hepática.",
+            "<b>Incorreto.</b> Essas alterações aumentam drasticamente a resistência ao fluxo sanguíneo, sendo a principal causa da hipertensão portal.",
+            "<b>Incorreto.</b> A alteração vascular não estimula a produção de bile; na verdade, a disfunção hepatocitária e a colestase frequentemente a diminuem."
+        ]
+    },
+    {
+        question: "Um paciente etilista crônico apresenta um fígado de superfície irregular e consistência endurecida à palpação. A macroscopia revela múltiplos nódulos pequenos, com cerca de 2 a 3 mm de diâmetro, separados por finos septos fibrosos. Como essa morfologia é classicamente classificada?",
+        options: [
+            { text: "Cirrose macronodular", correct: false },
+            { text: "Cirrose biliar primária", correct: false },
+            { text: "Cirrose micronodular", correct: true },
+            { text: "Cirrose cardíaca", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> A cirrose macronodular é caracterizada por nódulos de tamanhos variados, geralmente maiores que 3 mm.",
+            "<b>Incorreto.</b> Cirrose biliar primária é uma etiologia, não uma classificação morfológica macroscópica.",
+            "<b>Correto.</b> A cirrose com nódulos regenerativos uniformes e pequenos (<3 mm de diâmetro) é classificada como micronodular. Este padrão é classicamente associado à doença hepática alcoólica e à hemocromatose.",
+            "<b>Incorreto.</b> Cirrose cardíaca refere-se à fibrose hepática devido à congestão crônica por insuficiência cardíaca direita, que tipicamente causa um padrão de 'noz-moscada'."
+        ]
+    },
+    {
+        question: "Apesar de a cirrose ser considerada um processo irreversível, a abstinência do agente agressor (como o álcool) pode levar a alguma melhora do quadro. Qual componente da cirrose demonstra maior potencial de regressão, e qual alteração permanece como sequela definitiva?",
+        options: [
+            { text: "A fibrose pode ser parcialmente degradada por metaloproteinases, mas a desorganização lobular persiste.", correct: false },
+            { text: "Os nódulos de regeneração podem involuir, mas a inflamação portal crônica é permanente.", correct: false },
+            { text: "Parte da fibrose pode regredir, mas as alterações vasculares (shunts portossistêmicos) são irreversíveis.", correct: true },
+            { text: "A neoformação vascular pode ser revertida, mas a necrose hepatocelular continua indefinidamente.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> A desorganização lobular é uma consequência da fibrose e da regeneração nodular, não uma entidade separada que persiste.",
+            "<b>Incorreto.</b> A inflamação cessa com a remoção do agente agressor.",
+            "<b>Correto.</b> Estudos mostram que, com a remoção da causa subjacente, as metaloproteinases da matriz podem degradar parte do colágeno depositado, levando a uma regressão da fibrose. No entanto, a arquitetura vascular anormal, especialmente os shunts formados, é considerada uma alteração permanente e a principal razão pela qual a hipertensão portal pode persistir mesmo com melhora histológica.",
+            "<b>Incorreto.</b> A necrose cessa com a remoção do agente agressor. A neoformação vascular é a alteração permanente."
+        ]
+    },
+    // Bloco 4
+    {
+        question: "Um paciente com cirrose descompensada apresenta ascite volumosa e edema de membros inferiores. A dosagem de proteínas séricas revela uma albumina marcadamente baixa. Qual é a consequência direta da hipoalbuminemia que contribui para a formação desses edemas?",
+        options: [
+            { text: "Aumento da pressão hidrostática capilar.", correct: false },
+            { text: "Diminuição da pressão oncótica do plasma.", correct: true },
+            { text: "Aumento da permeabilidade vascular devido à inflamação sistêmica.", correct: false },
+            { text: "Obstrução do sistema linfático pelo excesso de líquido.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> O aumento da pressão hidrostática é causado pela hipertensão portal, não pela hipoalbuminemia, embora ambos os fatores contribuam para a ascite.",
+            "<b>Correto.</b> A albumina, sintetizada pelo fígado, é a principal proteína responsável pela pressão oncótica do plasma, que mantém o líquido dentro dos vasos sanguíneos. Com a falha na sua síntese (insuficiência hepática), a pressão oncótica cai, e o líquido extravasa para o espaço intersticial, causando edema e ascite.",
+            "<b>Incorreto.</b> Embora possa haver um estado inflamatório, a principal causa do edema neste contexto é a alteração das forças de Starling devido à baixa albumina e alta pressão hidrostática.",
+            "<b>Incorreto.</b> A obstrução linfática não é o mecanismo primário; na verdade, o fluxo linfático hepático aumenta na tentativa de compensar."
+        ]
+    },
+    {
+        question: "Um homem de 55 anos com diagnóstico de cirrose por HCV é trazido ao pronto-socorro com confusão mental, fala arrastada e asterixis (flapping). Este quadro é altamente sugestivo de encefalopatia hepática. Qual é o principal mecanismo fisiopatológico subjacente a essa complicação?",
+        options: [
+            { text: "Falha do fígado em metabolizar substâncias tóxicas, como a amônia, que se acumulam e afetam o sistema nervoso central.", correct: true },
+            { text: "Edema cerebral causado pela hipoalbuminemia e extravasamento de líquido para o parênquima cerebral.", correct: false },
+            { text: "Hemorragias intracranianas espontâneas devido à deficiência de fatores de coagulação.", correct: false },
+            { text: "Hiperestrogenismo levando a efeitos neurotóxicos diretos sobre os neurônios corticais.", correct: false }
+        ],
+        explanations: [
+            "<b>Correto.</b> A encefalopatia hepática resulta da incapacidade do fígado de desintoxicar substâncias nitrogenadas provenientes do intestino, principalmente a amônia. A amônia atravessa a barreira hematoencefálica e causa disfunção neuronal (edema de astrócitos, alteração de neurotransmissores), levando aos sintomas neuropsiquiátricos.",
+            "<b>Incorreto.</b> Embora possa haver edema cerebral leve, a causa primária é a neurotoxicidade da amônia, não a hipoalbuminemia.",
+            "<b>Incorreto.</b> Embora o risco de hemorragia seja aumentado na cirrose, este não é o mecanismo da encefalopatia.",
+            "<b>Incorreto.</b> O hiperestrogenismo causa outras manifestações, mas não é a causa da encefalopatia."
+        ]
+    },
+    {
+        question: "Um paciente cirrótico apresenta múltiplos pequenos vasos dilatados no tórax (aranhas vasculares), eritema palmar e ginecomastia. Esses achados clínicos são manifestações de qual distúrbio endócrino secundário à insuficiência hepática?",
+        options: [
+            { text: "Hipoaldosteronismo", correct: false },
+            { text: "Hiperamonemia", correct: false },
+            { text: "Hiperparatireoidismo", correct: false },
+            { text: "Hiperestrogenismo", correct: true }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> Na cirrose, o sistema renina-angiotensina-aldosterona está ativado, levando ao hiperaldosteronismo secundário, não hipoaldosteronismo.",
+            "<b>Incorreto.</b> A hiperamonemia causa encefalopatia, não os achados cutâneos e mamários descritos.",
+            "<b>Incorreto.</b> O hiperparatireoidismo não está diretamente associado a esses achados.",
+            "<b>Correto.</b> O fígado metaboliza hormônios esteroides, incluindo o estrogênio. Na insuficiência hepática, o clearance de estrogênio diminui, levando a um estado de hiperestrogenismo relativo. Isso causa vasodilatação (aranhas vasculares, eritema palmar) e desequilíbrio hormonal (ginecomastia, atrofia testicular em homens)."
+        ]
+    },
+    {
+        question: "A Síndrome Hepatorrenal é uma complicação grave da cirrose avançada, caracterizada por insuficiência renal funcional sem lesão estrutural do rim. Qual é a sequência de eventos que melhor descreve sua patogênese?",
+        options: [
+            { text: "A hipertensão portal causa congestão venosa renal direta, levando à necrose tubular aguda.", correct: false },
+            { text: "A falha na síntese de ureia pelo fígado leva ao acúmulo de amônia, que é tóxica para os glomérulos renais.", correct: false },
+            { text: "A vasodilatação esplâncnica reduz o volume plasmático efetivo, diminuindo a perfusão renal e ativando o sistema renina-angiotensina-aldosterona, o que agrava a vasoconstrição renal.", correct: true },
+            { text: "A hipoalbuminemia severa causa perda de líquido para o interstício renal, colapsando os túbulos e reduzindo a filtração glomerular.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> A síndrome hepatorrenal é funcional; por definição, não há lesão estrutural como necrose tubular aguda.",
+            "<b>Incorreto.</b> A amônia é neurotóxica, não primariamente nefrotóxica.",
+            "<b>Correto.</b> Esta é a fisiopatologia aceita. A hipertensão portal leva a uma vasodilatação massiva no território esplâncnico. Isso causa uma hipovolemia arterial efetiva, que o corpo percebe como baixo volume. Em resposta, os sistemas vasoconstritores (SRAA, sistema nervoso simpático) são ativados, causando uma vasoconstrição renal intensa para tentar desviar sangue para a circulação central, o que acaba por reduzir drasticamente a filtração glomerular.",
+            "<b>Incorreto.</b> A hipoalbuminemia contribui para o edema sistêmico, mas não é o mecanismo direto da insuficiência renal funcional."
+        ]
+    },
+    {
+        question: "Um paciente com cirrose hepática apresenta sangramento gengival espontâneo e equimoses múltiplas. O coagulograma revela um tempo de protrombina (TP) alargado. Qual a principal causa desta diátese hemorrágica?",
+        options: [
+            { text: "Sequestro de plaquetas no baço aumentado (hiperesplenismo).", correct: false },
+            { text: "Produção de um anticoagulante endógeno pelo fígado doente.", correct: false },
+            { text: "Deficiência na síntese de fatores de coagulação dependentes de vitamina K pelo fígado.", correct: true },
+            { text: "Aumento da fibrinólise devido à falha na depuração de ativadores do plasminogênio.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> A plaquetopenia por hiperesplenismo contribui para o sangramento, mas a principal causa do TP alargado (que mede a via extrínseca) é a deficiência dos fatores de coagulação.",
+            "<b>Incorreto.</b> O fígado doente não produz anticoagulantes; pelo contrário, ele falha em produzir os procoagulantes.",
+            "<b>Correto.</b> O fígado é responsável pela síntese da maioria dos fatores da cascata de coagulação (II, VII, IX, X, V, fibrinogênio). Na insuficiência hepática, a produção desses fatores diminui, levando a um defeito na coagulação. O Fator VII tem a menor meia-vida, tornando o TP um marcador sensível e precoce da função de síntese hepática.",
+            "<b>Incorreto.</b> Embora a falha na depuração de ativadores do plasminogênio possa levar a um estado de hiperfibrinólise, a causa primária do TP alargado e do sangramento é a falha na síntese dos fatores."
+        ]
+    },
+    // Bloco 5
+    {
+        question: "A hipertensão portal é definida pelo aumento da pressão no sistema venoso portal e é responsável por muitas das complicações mais graves da cirrose. Qual das seguintes manifestações clínicas NÃO é uma consequência direta da formação de circulação colateral portossistêmica?",
+        options: [
+            { text: "Varizes esofágicas", correct: false },
+            { text: "Hemorroidas", correct: false },
+            { text: "\"Cabeça de medusa\" (dilatação das veias periumbilicais)", correct: false },
+            { text: "Icterícia por hiperbilirrubinemia", correct: true }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> As varizes esofágicas são a colateral mais perigosa, formadas pela anastomose entre a veia gástrica esquerda (portal) e as veias esofágicas (cava).",
+            "<b>Incorreto.</b> As hemorroidas podem ser formadas pela anastomose entre a veia retal superior (portal) e as veias retais média e inferior (cava).",
+            "<b>Incorreto.</b> A cabeça de medusa é formada pela recanalização da veia umbilical e dilatação das veias epigástricas superficiais.",
+            "<b>Correto.</b> A icterícia é um sinal de insuficiência hepatocelular (falha no metabolismo da bilirrubina) ou de colestase. Não é causada pela formação de shunts portossistêmicos, embora ambos ocorram no contexto da cirrose."
+        ]
+    },
+    {
+        question: "A ascite, acúmulo de líquido na cavidade peritoneal, é uma complicação comum da cirrose. Sua formação é multifatorial. Qual combinação de fatores melhor explica a fisiopatologia da ascite no paciente cirrótico?",
+        options: [
+            { text: "Apenas o aumento da pressão hidrostática no sistema porta, que força o líquido para fora dos vasos.", correct: false },
+            { text: "Aumento da pressão hidrostática portal, diminuição da pressão oncótica (hipoalbuminemia) e retenção de sódio e água pelo SRAA.", correct: true },
+            { text: "Apenas a diminuição da pressão oncótica, que impede a manutenção do líquido dentro do espaço intravascular.", correct: false },
+            { text: "Infecção bacteriana peritoneal (peritonite) que aumenta a permeabilidade capilar.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> O aumento da pressão hidrostática é um fator crucial, mas não o único. Sozinho, ele não explicaria a magnitude da ascite vista na cirrose.",
+            "<b>Correto.</b> A patogênese da ascite é a combinação clássica de três fatores: 1) Hipertensão portal aumenta a pressão hidrostática nos sinusoides hepáticos e capilares esplâncnicos; 2) Hipoalbuminemia (por insuficiência hepática) diminui a pressão oncótica, favorecendo o extravasamento de fluido; 3) Ativação do Sistema Renina-Angiotensina-Aldosterona leva à retenção de sódio e água, aumentando o volume total de fluido corporal.",
+            "<b>Incorreto.</b> A hipoalbuminemia é importante, mas a hipertensão portal é o fator inicial e indispensável na cirrose.",
+            "<b>Incorreto.</b> A peritonite bacteriana espontânea é uma complicação da ascite, não sua causa primária. Ela pode agravar o quadro, mas a ascite se forma antes da infecção."
+        ]
+    },
+    {
+        question: "Um paciente com cirrose avançada apresenta esplenomegalia congestiva significativa. Um hemograma de rotina revela: Hemoglobina 10,5 g/dL, Leucócitos 3.200/mm³ e Plaquetas 70.000/mm³. Como a esplenomegalia contribui para esta pancitopenia?",
+        options: [
+            { text: "O baço aumentado produz autoanticorpos que destroem as células sanguíneas na circulação.", correct: false },
+            { text: "A fibrose hepática se estende para o baço, destruindo o tecido hematopoiético.", correct: false },
+            { text: "O baço congesto sequestra e destrói excessivamente as células sanguíneas (plaquetas, leucócitos e hemácias) devido ao maior tempo de permanência do sangue no órgão.", correct: true },
+            { text: "A insuficiência hepática leva à deficiência de eritropoetina, causando uma aplasia medular secundária.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> Embora doenças autoimunes possam causar isso, a pancitopenia na cirrose é primariamente devido ao sequestro mecânico, não à produção de autoanticorpos.",
+            "<b>Incorreto.</b> A fibrose não se estende para o baço; o aumento do baço é devido à congestão vascular.",
+            "<b>Correto.</b> A hipertensão portal causa um 'represamento' de sangue na veia esplênica, levando à esplenomegalia congestiva. Este baço aumentado e com fluxo lento sequestra ativamente os elementos figurados do sangue. As plaquetas são as mais afetadas (plaquetopenia é um sinal precoce de hipertensão portal), seguidas por leucócitos e, em menor grau, hemácias. Esse fenômeno é chamado de hiperesplenismo.",
+            "<b>Incorreto.</b> A produção de eritropoetina é renal. Embora a doença crônica possa causar anemia, o hiperesplenismo é a principal causa da pancitopenia na cirrose."
+        ]
+    },
+    {
+        question: "Um paciente cirrótico é admitido na emergência com hematêmese maciça. A endoscopia digestiva alta confirma sangramento ativo por ruptura de varizes esofágicas. Por que esta condição representa a principal causa de óbito em muitos pacientes com cirrose?",
+        options: [
+            { text: "A perda sanguínea massiva e de difícil controle pode levar rapidamente ao choque hipovolêmico e à morte.", correct: true },
+            { text: "O sangue no trato digestivo é digerido, aumentando a carga de amônia e precipitando coma hepático.", correct: false },
+            { text: "A hemorragia frequentemente causa peritonite bacteriana espontânea.", correct: false },
+            { text: "A perda de sangue agrava a hipoalbuminemia, levando a um edema pulmonar agudo refratário.", correct: false }
+        ],
+        explanations: [
+            "<b>Correto.</b> As varizes esofágicas sangram sob alta pressão e não têm um mecanismo de hemostasia eficaz. A hemorragia pode ser cataclísmica, levando a uma perda de volume sanguíneo tão rápida que o paciente entra em choque hipovolêmico e morre antes que medidas eficazes possam ser tomadas. É uma emergência médica de altíssima mortalidade.",
+            "<b>Incorreto.</b> Embora a hemorragia digestiva seja um fator precipitante conhecido para a encefalopatia hepática, a causa imediata da morte é a exanguinação e o choque, não o coma.",
+            "<b>Incorreto.</b> A hemorragia pode aumentar o risco de infecções, mas não é a causa direta de peritonite.",
+            "<b>Incorreto.</b> A perda de sangue aguda não agrava significativamente a hipoalbuminemia a ponto de causar edema pulmonar. A causa da morte é o choque."
+        ]
+    },
+    {
+        question: "Considerando o cenário clínico de um paciente com cirrose, ascite, plaquetopenia (<100.000/mm³) e deficiência de fatores de coagulação, por que a realização de uma biópsia hepática, embora útil para estadiamento, não é um exame comumente solicitado e requer cuidados especiais?",
+        options: [
+            { text: "Porque a fibrose torna o parênquima hepático muito duro para ser perfurado pela agulha de biópsia.", correct: false },
+            { text: "Pelo alto risco de complicações hemorrágicas graves durante e após o procedimento.", correct: true },
+            { text: "Porque o resultado da biópsia não altera o manejo clínico da cirrose descompensada.", correct: false },
+            { text: "Pela alta probabilidade de disseminar células de um carcinoma hepatocelular oculto.", correct: false }
+        ],
+        explanations: [
+            "<b>Incorreto.</b> Embora o fígado esteja endurecido, as agulhas de biópsia são projetadas para isso. A dificuldade técnica não é a principal contraindicação.",
+            "<b>Correto.</b> A principal e mais temida complicação da biópsia hepática é a hemorragia. O fígado é um órgão extremamente vascularizado. Em um paciente cirrótico, a combinação de plaquetopenia (falta de 'tampão' inicial) e deficiência de fatores de coagulação (falta de 'cimento' para o coágulo) cria um risco proibitivo de sangramento incontrolável a partir do local da punção.",
+            "<b>Incorreto.</b> Em alguns casos, como suspeita de uma causa sobreposta ou carcinoma, a biópsia pode alterar o manejo. No entanto, o risco-benefício é cuidadosamente pesado.",
+            "<b>Incorreto.</b> O risco de semeadura tumoral existe, mas é considerado muito baixo e não é a principal razão para evitar a biópsia na maioria dos casos."
+        ]
+    }
+];
+
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+const quizContainer = document.getElementById('quiz-container');
+const scoreContainer = document.getElementById('score-container');
+const questionText = document.getElementById('question-text');
+const questionCounter = document.getElementById('question-counter');
+const optionsContainer = document.getElementById('options-container');
+const feedbackSection = document.getElementById('feedback-section');
+const nextBtn = document.getElementById('next-btn');
+const restartBtn = document.getElementById('restart-btn');
+const scoreText = document.getElementById('score-text');
+const progressBar = document.getElementById('progress-bar');
+
+
+function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    scoreContainer.classList.add('hidden');
+    quizContainer.classList.remove('hidden');
+    showQuestion();
+}
+
+function showQuestion() {
+    resetState();
+    const currentQuestion = quizData[currentQuestionIndex];
+    const questionNumber = currentQuestionIndex + 1;
+    
+    // Update Progress Bar
+    const progressPercentage = (questionNumber / quizData.length) * 100;
+    progressBar.style.width = `${progressPercentage}%`;
+
+    questionText.innerText = currentQuestion.question;
+    questionCounter.innerText = `Pergunta ${questionNumber} de ${quizData.length}`;
+
+    currentQuestion.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option.text}`;
+        button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'rounded-lg', 'bg-gray-50', 'hover:bg-blue-100', 'hover:border-blue-300', 'text-gray-700');
+        button.dataset.correct = option.correct;
+        button.dataset.index = index;
+        button.addEventListener('click', selectAnswer);
+        optionsContainer.appendChild(button);
+    });
+}
+
+function resetState() {
+    nextBtn.classList.add('hidden');
+    feedbackSection.innerHTML = '';
+    while (optionsContainer.firstChild) {
+        optionsContainer.removeChild(optionsContainer.firstChild);
+    }
+}
+
+function selectAnswer(e) {
+    const selectedBtn = e.currentTarget;
+    const isCorrect = selectedBtn.dataset.correct === 'true';
+
+    if (isCorrect) {
+        score++;
+    }
+
+    // Disable all buttons
+    Array.from(optionsContainer.children).forEach(button => {
+        button.disabled = true;
+        // Reveal correct answer
+        if (button.dataset.correct === 'true') {
+            button.classList.remove('bg-gray-50', 'hover:bg-blue-100', 'hover:border-blue-300');
+            button.classList.add('bg-green-100', 'border-green-500');
+        }
+    });
+
+    // Mark selected answer
+    if (!isCorrect) {
+        selectedBtn.classList.remove('bg-gray-50', 'hover:bg-blue-100', 'hover:border-blue-300');
+        selectedBtn.classList.add('bg-red-100', 'border-red-500');
+    }
+
+    showExplanations();
+    nextBtn.classList.remove('hidden');
+}
+
+function showExplanations() {
+    const currentQuestion = quizData[currentQuestionIndex];
+    const explanationsHtml = currentQuestion.explanations.map((exp, index) => {
+        const isCorrect = currentQuestion.options[index].correct;
+        const borderColor = isCorrect ? 'border-green-500' : 'border-red-500';
+        const titleColor = isCorrect ? 'text-green-700' : 'text-red-700';
+        return `
+            <div class="explanation-box p-4 rounded-lg mt-4 ${borderColor}">
+                <p class="font-semibold ${titleColor}">Comentário da alternativa ${String.fromCharCode(65 + index)}:</p>
+                <p class="text-gray-700 mt-1">${exp}</p>
+            </div>
+        `;
+    }).join('');
+    
+    feedbackSection.innerHTML = explanationsHtml;
+}
+
+function showScore() {
+    quizContainer.classList.add('hidden');
+    scoreContainer.classList.remove('hidden');
+    scoreText.innerText = `${score} / ${quizData.length}`;
+}
+
+nextBtn.addEventListener('click', () => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizData.length) {
+        quizContainer.style.opacity = '0';
+        setTimeout(() => {
+            showQuestion();
+            quizContainer.style.opacity = '1';
+        }, 300);
+    } else {
+        showScore();
+    }
+});
+
+restartBtn.addEventListener('click', startQuiz);
+
+// Iniciar o quiz
+startQuiz();
+
+</script>
+</body>
+</html>
